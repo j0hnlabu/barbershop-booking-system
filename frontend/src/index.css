@@ -1,3 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Premium Gold Button */
+.btn-gold {
+  background-color: #d97706; /* yellow-600 */
+  color: #ffffff !important;
+  font-weight: 700;
+  transition: all 0.2s ease-in-out;
+  border: none;
+}
+.btn-gold:hover:not(:disabled) {
+  background-color: #b45309; /* yellow-700 */
+}
+.btn-gold:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Black Brand Button */
+.btn-dark {
+  background-color: #000000;
+  color: #ffffff !important;
+  font-weight: 700;
+  transition: all 0.2s ease-in-out;
+  border: none;
+}
+.btn-dark:hover:not(:disabled) {
+  background-color: #1f2937; /* gray-800 */
+}
+.btn-dark:active:not(:disabled) {
+  transform: scale(0.98);
+}

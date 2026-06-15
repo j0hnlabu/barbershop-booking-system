@@ -29,26 +29,28 @@ class LegacyDataSeeder extends Seeder
             ['service_name' => 'Beard Trim', 'service_description' => 'Shape up', 'service_price' => 15.00, 'service_duration' => 20, 'category_id' => 2],
         ]);
 
-        // 4. Employees
-        // We capture IDs to use in the schedule below
-        $emp1 = DB::table('employees')->insertGetId(['full_name' => 'Hafiz Hakim', 'phone_number' => '0123456789', 'email' => 'hafiz@barber.com']);
-        $emp2 = DB::table('employees')->insertGetId(['full_name' => 'Ali Baba', 'phone_number' => '0198765432', 'email' => 'ali@barber.com']);
+        // 4. Employees — insertOrIgnore prevents duplicates on re-run
+        DB::table('employees')->insertOrIgnore([
+            ['full_name' => 'Hafiz Hakim', 'phone_number' => '0123456789', 'email' => 'hafiz@barber.com'],
+            ['full_name' => 'Ali Baba',    'phone_number' => '0198765432', 'email' => 'ali@barber.com'],
+        ]);
 
-        // 5. Employee Schedules (CRITICAL FOR STEP 3)
-        // We give both barbers a shift from 10:00 to 20:00 for all 7 days of the week (0=Sunday, 6=Saturday)
-        $schedules = [];
-        $employees = [$emp1, $emp2];
+        // 5. Employee Schedules — only insert if none exist yet for each employee
+        $employees = DB::table('employees')->get();
+        foreach ($employees as $emp) {
+            $hasSchedule = DB::table('employees_schedule')->where('employee_id', $emp->employee_id)->exists();
+            if ($hasSchedule) continue;
 
-        foreach ($employees as $empId) {
+            $schedules = [];
             for ($day = 0; $day <= 6; $day++) {
                 $schedules[] = [
-                    'employee_id' => $empId,
-                    'day_id' => $day,
-                    'from_hour' => '10:00:00',
-                    'to_hour' => '20:00:00'
+                    'employee_id' => $emp->employee_id,
+                    'day_id'      => $day,
+                    'from_hour'   => '10:00:00',
+                    'to_hour'     => '20:00:00',
                 ];
             }
+            DB::table('employees_schedule')->insert($schedules);
         }
-        DB::table('employees_schedule')->insert($schedules);
     }
 }

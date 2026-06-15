@@ -56,52 +56,84 @@ export default function Profile() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 py-10 px-4">
-            <div className="max-w-lg mx-auto bg-white rounded-lg shadow p-8">
+        <div className="min-h-screen bg-gray-50 py-10 px-4 font-sans text-gray-800">
+            <div className="max-w-lg mx-auto bg-white border border-gray-200 shadow-sm rounded-xl p-8">
                 <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold text-gray-800">Edit Profile</h2>
-                    <button onClick={() => navigate("/dashboard")} className="text-sm text-blue-600 hover:underline">
+                    <h2 className="text-2xl font-bold text-gray-900">Edit Profile</h2>
+                    <button onClick={() => navigate("/dashboard")} className="text-sm text-yellow-600 hover:text-yellow-700 hover:underline transition font-semibold">
                         &larr; Back to Dashboard
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Full Name</label>
-                        <input type="text" name="full_name" value={formData.full_name} onChange={handleChange} required
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded" />
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Full Name</label>
+                        <input 
+                            type="text" 
+                            name="full_name" 
+                            value={formData.full_name} 
+                            onChange={handleChange} 
+                            required
+                            className="mt-1 block w-full p-2.5 border border-gray-300 rounded-lg focus:border-yellow-600 focus:ring-1 focus:ring-yellow-600 outline-none transition" 
+                        />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Phone Number</label>
-                        <input type="text" name="phone_number" value={formData.phone_number} onChange={handleChange} required
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded" />
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
+                        <input 
+                            type="text" 
+                            name="phone_number" 
+                            value={formData.phone_number} 
+                            onChange={handleChange} 
+                            required
+                            className="mt-1 block w-full p-2.5 border border-gray-300 rounded-lg focus:border-yellow-600 focus:ring-1 focus:ring-yellow-600 outline-none transition" 
+                        />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Email Address</label>
-                        <input type="email" name="client_email" value={formData.client_email} onChange={handleChange} required
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded" />
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
+                        <input 
+                            type="email" 
+                            name="client_email" 
+                            value={formData.client_email} 
+                            onChange={handleChange} 
+                            required
+                            className="mt-1 block w-full p-2.5 border border-gray-300 rounded-lg focus:border-yellow-600 focus:ring-1 focus:ring-yellow-600 outline-none transition" 
+                        />
                     </div>
 
-                    <div className="pt-4 border-t mt-4">
-                        <h3 className="text-sm font-bold text-gray-500 mb-3 uppercase tracking-wide">Change Password (Optional)</h3>
+                    <div className="pt-4 border-t border-gray-200 mt-4">
+                        <h3 className="text-xs font-bold text-gray-400 mb-4 uppercase tracking-wider">Change Password (Optional)</h3>
                         <div className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">New Password</label>
-                                <input type="password" name="password" value={formData.password} onChange={handleChange}
-                                    className="mt-1 block w-full p-2 border border-gray-300 rounded" placeholder="Leave blank to keep current" />
+                                <label className="block text-sm font-semibold text-gray-700 mb-1">New Password</label>
+                                <input 
+                                    type="password" 
+                                    name="password" 
+                                    value={formData.password} 
+                                    onChange={handleChange}
+                                    className="mt-1 block w-full p-2.5 border border-gray-300 rounded-lg focus:border-yellow-600 focus:ring-1 focus:ring-yellow-600 outline-none transition" 
+                                    placeholder="Leave blank to keep current" 
+                                />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
-                                <input type="password" name="password_confirmation" value={formData.password_confirmation} onChange={handleChange}
-                                    className="mt-1 block w-full p-2 border border-gray-300 rounded" />
+                                <label className="block text-sm font-semibold text-gray-700 mb-1">Confirm Password</label>
+                                <input 
+                                    type="password" 
+                                    name="password_confirmation" 
+                                    value={formData.password_confirmation} 
+                                    onChange={handleChange}
+                                    className="mt-1 block w-full p-2.5 border border-gray-300 rounded-lg focus:border-yellow-600 focus:ring-1 focus:ring-yellow-600 outline-none transition" 
+                                />
                             </div>
                         </div>
                     </div>
 
-                    <button type="submit" disabled={loading}
-                        className="w-full mt-6 bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 font-bold transition">
+                    <button 
+                        type="submit" 
+                        disabled={loading}
+                        className="w-full mt-6 btn-gold py-3 px-4 shadow-sm rounded-lg font-bold"
+                    >
                         {loading ? "Saving..." : "Save Changes"}
                     </button>
                 </form>

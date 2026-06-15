@@ -7,6 +7,7 @@ use App\Http\Controllers\ClientAuthController;
 // Public Routes (No login required)
 Route::post('/login', [ClientAuthController::class, 'login']);
 Route::post('/register', [ClientAuthController::class, 'register']);
+Route::get('/services', [App\Http\Controllers\ServiceController::class, 'index']);
 
 // Public Admin Route (Login)
 Route::post('/admin/login', [App\Http\Controllers\AdminAuthController::class, 'login']);
@@ -15,7 +16,7 @@ Route::post('/admin/login', [App\Http\Controllers\AdminAuthController::class, 'l
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [ClientAuthController::class, 'logout']);
     Route::get('/appointments', [App\Http\Controllers\AppointmentController::class, 'index']);
-    Route::get('/services', [App\Http\Controllers\ServiceController::class, 'index']);
+    Route::get('/appointments/availability', [App\Http\Controllers\AppointmentController::class, 'getAvailability']);
     Route::get('/employees', [App\Http\Controllers\EmployeeController::class, 'index']);
     Route::post('/appointments', [App\Http\Controllers\AppointmentController::class, 'store']);
     Route::post('/check-slots', [App\Http\Controllers\AppointmentController::class, 'checkSlots']);

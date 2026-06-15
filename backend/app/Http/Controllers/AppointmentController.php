@@ -16,12 +16,82 @@ class AppointmentController extends Controller
             ->join('employees as e', 'a.employee_id', '=', 'e.employee_id')
             ->join('services_booked as sb', 'a.appointment_id', '=', 'sb.appointment_id')
             ->join('services as s', 'sb.service_id', '=', 's.service_id')
-            ->select('a.appointment_id', 'e.full_name as barber_name', 'a.start_time', 'a.canceled', DB::raw('GROUP_CONCAT(s.service_name SEPARATOR ", ") as services'))
+            ->select('a.appointment_id', 'e.full_name as barber_name', 'a.start_time', 'a.canceled', 'a.is_completed', DB::raw('GROUP_CONCAT(s.service_name SEPARATOR ", ") as services'))
             ->where('a.client_id', $clientId)
-            ->groupBy('a.appointment_id', 'e.full_name', 'a.start_time', 'a.canceled')
+            ->groupBy('a.appointment_id', 'e.full_name', 'a.start_time', 'a.canceled', 'a.is_completed')
             ->orderBy('a.start_time', 'asc')
             ->get();
         return response()->json($appointments);
+    }
+
+    // --- GET /appointments/availability?date=&employee_id=&duration= ---
+    public function getAvailability(Request $request)
+    {
+        $request->validate([
+            'date'        => 'required|date_format:Y-m-d',
+            'employee_id' => 'required|integer',
+            'duration'    => 'required|integer|min:1',
+        ]);
+
+        $employeeId    = (int) $request->employee_id;
+        $totalDuration = (int) $request->duration;
+        $dateString    = $request->date;
+
+        // Find the barber's schedule for the requested day-of-week
+        $dayId    = \Carbon\Carbon::parse($dateString)->dayOfWeek; // 0=Sun … 6=Sat
+        $schedule = DB::table('employees_schedule')
+            ->where('employee_id', $employeeId)
+            ->where('day_id', $dayId)
+            ->first();
+
+        if (!$schedule) {
+            return response()->json([]); // Barber doesn't work that day
+        }
+
+        $shiftStart = \Carbon\Carbon::parse($dateString . ' ' . $schedule->from_hour);
+        $shiftEnd   = \Carbon\Carbon::parse($dateString . ' ' . $schedule->to_hour);
+
+        // Existing booked appointments for this barber on this date
+        $existingAppointments = DB::table('appointments')
+            ->where('employee_id', $employeeId)
+            ->whereDate('start_time', $dateString)
+            ->where('canceled', 0)
+            ->get();
+
+        $slots    = [];
+        $slotTime = $shiftStart->copy();
+
+        while ($slotTime->lt($shiftEnd)) {
+            $slotEndTime = $slotTime->copy()->addMinutes($totalDuration);
+
+            // Stop if the appointment would exceed shift end
+            if ($slotEndTime->gt($shiftEnd)) break;
+
+            // Check for overlaps with existing appointments
+            $isAvailable = true;
+            foreach ($existingAppointments as $appt) {
+                $apptStart = \Carbon\Carbon::parse($appt->start_time);
+                $apptEnd   = \Carbon\Carbon::parse($appt->end_time_expected);
+
+                if ($slotTime->lt($apptEnd) && $slotEndTime->gt($apptStart)) {
+                    $isAvailable = false;
+                    break;
+                }
+            }
+
+            if ($isAvailable) {
+                // Skip past slots for today
+                if (\Carbon\Carbon::parse($dateString)->isToday() && $slotTime->lt(now())) {
+                    // skip
+                } else {
+                    $slots[] = $slotTime->format('H:i');
+                }
+            }
+
+            $slotTime->addMinutes($totalDuration);
+        }
+
+        return response()->json($slots);
     }
 
     // --- REPLACES calendar.php ---
@@ -121,7 +191,6 @@ class AppointmentController extends Controller
         return response()->json($availableDays);
     }
 
-    // --- REPLACES appointment.php POST logic ---
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -182,6 +251,10 @@ class AppointmentController extends Controller
 
         if (!$appointment) {
             return response()->json(['message' => 'Appointment not found or unauthorized'], 404);
+        }
+
+        if ($appointment->is_completed) {
+            return response()->json(['message' => 'Cannot cancel a completed appointment'], 400);
         }
 
         // 2. Update status

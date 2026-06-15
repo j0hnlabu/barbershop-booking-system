@@ -7,6 +7,82 @@ export default function Home() {
     const [services, setServices] = useState([]);
     const [loading, setLoading] = useState(true);
 
+    // Carousel States
+    const [activeServiceSlide, setActiveServiceSlide] = useState(0);
+    const [activeTestimonialSlide, setActiveTestimonialSlide] = useState(0);
+
+    const serviceSlides = [
+        {
+            title: "Signature Haircuts & Fades",
+            description: "Premium hair cutting, styling, and texturizing tailored to your face shape and personal style.",
+            image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=800",
+            details: ["Skin Fades & Tapers", "Classic Gentleman's Cut", "Buzz Cuts & Crew Cuts", "Undercuts & Styling Advice"],
+            // icon: "✂️"
+        },
+        {
+            title: "Traditional Shaving & Trims",
+            description: "Experience the luxury of a classic hot towel straight-razor shave with premium pre-shave oils and rich hot lather.",
+            image: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&q=80&w=800",
+            details: ["Hot Towel Straight Shave", "Beard Sculpting & Contouring", "Mustache Detailing", "Soothing Skin Balms"],
+            // icon: "🪒"
+        },
+        {
+            title: "Nourishing Hair & Scalp Care",
+            description: "Restore and refresh your scalp health with deep-conditioning masks, premium washes, and relaxing head massages.",
+            image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=800",
+            details: ["Anti-Dandruff Treatments", "Deep Conditioning Therapy", "Classic Wash & Blow Dry", "Relaxing Massage Therapy"],
+            // icon: "🧴"
+        },
+        {
+            title: "Expert Hair Styling & Pomades",
+            description: "Complete your look with our collection of high-quality pomades, volume blowouts, and full or partial gray coverage coloring.",
+            image: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&q=80&w=800",
+            details: ["Premium Pomade Styling", "Blowouts & Volume Work", "Gray Hair Coverage", "Trendy Color Treatments"],
+            // icon: "💈"
+        }
+    ];
+
+    const testimonials = [
+        {
+            name: "Daniel Ray",
+            role: "Client since 2021",
+            quote: "M.Co Barbershop provides the best haircut in town. The attention to detail is next level, and the team is incredibly friendly and professional.",
+            rating: 5,
+            avatar: "DR"
+        },
+        {
+            name: "Marcus Lin",
+            role: "Regular Customer",
+            quote: "The booking process is seamless and the service is extremely prompt. Hafiz knows exactly what style suits my hair type best.",
+            rating: 5,
+            avatar: "ML"
+        },
+        {
+            name: "Amirul Fitri",
+            role: "Client since 2023",
+            quote: "Absolutely love the traditional straight-razor shave. The hot towel treatment is ultra-relaxing and leaves my skin feeling amazing.",
+            rating: 5,
+            avatar: "AF"
+        }
+    ];
+
+    // Carousel Helpers
+    const nextServiceSlide = () => {
+        setActiveServiceSlide((prev) => (prev === serviceSlides.length - 1 ? 0 : prev + 1));
+    };
+
+    const prevServiceSlide = () => {
+        setActiveServiceSlide((prev) => (prev === 0 ? serviceSlides.length - 1 : prev - 1));
+    };
+
+    const nextTestimonial = () => {
+        setActiveTestimonialSlide((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1));
+    };
+
+    const prevTestimonial = () => {
+        setActiveTestimonialSlide((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1));
+    };
+
     // Fetch services for the Pricing Section
     useEffect(() => {
         api.get("/services")
@@ -28,7 +104,7 @@ export default function Home() {
 
     return (
         <div className="bg-white min-h-screen font-sans text-gray-800">
-            
+
             {/* 1. NAVBAR */}
             <nav className="bg-black text-white py-4 px-6 fixed w-full top-0 z-50">
                 <div className="max-w-7xl mx-auto flex justify-between items-center">
@@ -47,7 +123,7 @@ export default function Home() {
             </nav>
 
             {/* 2. HERO SECTION */}
-            <section id="home" className="h-screen bg-gray-900 flex items-center justify-center relative overflow-hidden" 
+            <section id="home" className="h-screen bg-gray-900 flex items-center justify-center relative overflow-hidden"
                 style={{
                     backgroundImage: "url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=2074&auto=format&fit=crop')",
                     backgroundSize: 'cover',
@@ -57,7 +133,7 @@ export default function Home() {
                 <div className="relative z-10 text-center text-white px-4">
                     <h1 className="text-5xl md:text-7xl font-bold mb-4">Not Just a Haircut.</h1>
                     <p className="text-xl md:text-2xl mb-8 font-light text-gray-300">It's an experience for those who appreciate quality.</p>
-                    <button 
+                    <button
                         onClick={handleBookNow}
                         className="px-8 py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-bold text-lg rounded shadow-lg transform hover:scale-105 transition"
                     >
@@ -73,7 +149,7 @@ export default function Home() {
                     <h2 className="text-4xl font-bold text-gray-900">M.Co Barbershop</h2>
                     <div className="w-20 h-1 bg-yellow-600 mx-auto mt-4"></div>
                 </div>
-                
+
                 <div className="grid md:grid-cols-2 gap-12 items-center">
                     <div>
                         <p className="text-lg text-gray-600 leading-relaxed mb-6">
@@ -84,32 +160,99 @@ export default function Home() {
                         </p>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <img src="https://images.unsplash.com/photo-1503951914875-befbb7470d03?auto=format&fit=crop&q=80&w=800" alt="Barber 1" className="rounded-lg shadow-lg w-full h-48 object-cover" />
+                        <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=800" alt="Barber 1" className="rounded-lg shadow-lg w-full h-48 object-cover" />
                         <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&q=80&w=800" alt="Barber 2" className="rounded-lg shadow-lg w-full h-48 object-cover mt-8" />
                     </div>
                 </div>
             </section>
 
-            {/* 4. SERVICES ICONS */}
-            <section id="services" className="py-20 bg-gray-100">
-                <div className="max-w-7xl mx-auto px-6">
+            {/* 4. SERVICES CAROUSEL SECTION */}
+            <section id="services" className="py-20 bg-gray-50 border-y border-gray-100">
+                <div className="max-w-6xl mx-auto px-6">
                     <div className="text-center mb-16">
-                        <h2 className="text-3xl font-bold">Our Services</h2>
-                        <div className="w-16 h-1 bg-gray-400 mx-auto mt-4"></div>
+                        <h3 className="text-yellow-600 font-bold uppercase tracking-widest mb-2">Our Offerings</h3>
+                        <h2 className="text-4xl font-extrabold text-gray-900">Featured Services</h2>
+                        <div className="w-20 h-1 bg-yellow-600 mx-auto mt-4"></div>
                     </div>
 
-                    <div className="grid md:grid-cols-4 gap-8 text-center">
-                        {[
-                            { title: "Haircut Styles", icon: "✂️" },
-                            { title: "Beard Trimming", icon: "🪒" },
-                            { title: "Hair Treatment", icon: "🧴" },
-                            { title: "Hair Styling", icon: "💈" }
-                        ].map((item, index) => (
-                            <div key={index} className="bg-white p-8 rounded shadow hover:shadow-xl transition">
-                                <div className="text-4xl mb-4">{item.icon}</div>
-                                <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-                                <p className="text-gray-500 text-sm">Professional care for your best look.</p>
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-xl overflow-hidden relative transition-all duration-500">
+                        <div className="grid md:grid-cols-12 items-stretch min-h-[420px]">
+                            {/* Slide Text Content */}
+                            <div className="md:col-span-7 p-8 md:p-12 flex flex-col justify-between">
+                                <div>
+                                    <div className="flex items-center gap-3 mb-4">
+                                        <span className="text-3xl bg-yellow-50 p-2.5 rounded-xl border border-yellow-100 text-yellow-600">
+                                            {serviceSlides[activeServiceSlide].icon}
+                                        </span>
+                                        <span className="text-sm font-semibold tracking-wider text-yellow-600 uppercase">
+                                            Service {activeServiceSlide + 1} of {serviceSlides.length}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-4 transition-all duration-300">
+                                        {serviceSlides[activeServiceSlide].title}
+                                    </h3>
+                                    <p className="text-gray-600 leading-relaxed mb-6 text-base">
+                                        {serviceSlides[activeServiceSlide].description}
+                                    </p>
+                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+                                        {serviceSlides[activeServiceSlide].details.map((detail, idx) => (
+                                            <li key={idx} className="flex items-center gap-2 text-sm text-gray-600 font-medium">
+                                                <span className="text-yellow-600 text-xs">✓</span>
+                                                {detail}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-gray-100 pt-6">
+                                    <button
+                                        onClick={handleBookNow}
+                                        className="w-full sm:w-auto px-6 py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-lg shadow transition duration-200 transform hover:-translate-y-0.5"
+                                    >
+                                        Book This Service &rarr;
+                                    </button>
+
+                                    {/* Slider Controls */}
+                                    <div className="flex items-center gap-4">
+                                        <button
+                                            onClick={prevServiceSlide}
+                                            className="w-10 h-10 rounded-full border border-gray-200 hover:border-yellow-600 hover:text-yellow-600 text-gray-500 transition flex items-center justify-center bg-white shadow-sm hover:shadow"
+                                            aria-label="Previous service"
+                                        >
+                                            &larr;
+                                        </button>
+                                        <button
+                                            onClick={nextServiceSlide}
+                                            className="w-10 h-10 rounded-full border border-gray-200 hover:border-yellow-600 hover:text-yellow-600 text-gray-500 transition flex items-center justify-center bg-white shadow-sm hover:shadow"
+                                            aria-label="Next service"
+                                        >
+                                            &rarr;
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
+
+                            {/* Slide Image */}
+                            <div className="md:col-span-5 relative min-h-[300px] md:min-h-full">
+                                <img
+                                    src={serviceSlides[activeServiceSlide].image}
+                                    alt={serviceSlides[activeServiceSlide].title}
+                                    className="absolute inset-0 w-full h-full object-cover transition-all duration-500"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/30 via-transparent to-transparent"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Pagination Indicators */}
+                    <div className="flex justify-center gap-2 mt-8">
+                        {serviceSlides.map((_, idx) => (
+                            <button
+                                key={idx}
+                                onClick={() => setActiveServiceSlide(idx)}
+                                className={`h-2 rounded-full transition-all duration-300 ${activeServiceSlide === idx ? 'bg-yellow-600 w-8' : 'bg-gray-300 w-2 hover:bg-gray-400'}`}
+                                aria-label={`Go to slide ${idx + 1}`}
+                            />
                         ))}
                     </div>
                 </div>
@@ -118,25 +261,30 @@ export default function Home() {
             {/* 5. PRICING SECTION (Dynamic) */}
             <section id="pricing" className="py-20 max-w-7xl mx-auto px-6">
                 <div className="text-center mb-12">
-                    <h2 className="text-3xl font-bold">Barber Pricing</h2>
+                    <h3 className="text-yellow-600 font-bold uppercase tracking-widest mb-2">Pricing List</h3>
+                    <h2 className="text-4xl font-bold text-gray-900">Barber Pricing</h2>
                     <p className="text-gray-500 mt-2">Transparent pricing for premium services.</p>
+                    <div className="w-16 h-1 bg-yellow-600 mx-auto mt-4"></div>
                 </div>
 
                 {loading ? (
-                    <div className="text-center">Loading Prices...</div>
+                    <div className="text-center text-gray-500 py-10">Loading Prices...</div>
                 ) : (
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {services.map((service) => (
-                            <div key={service.service_id} className="border border-gray-200 rounded-lg p-6 hover:border-yellow-500 transition relative">
-                                <div className="flex justify-between items-start mb-2">
-                                    <h4 className="font-bold text-lg">{service.service_name}</h4>
-                                    <span className="bg-gray-100 text-yellow-700 font-bold px-3 py-1 rounded text-sm">
-                                        RM{service.service_price}
-                                    </span>
+                            <div key={service.service_id} className="border border-gray-200 rounded-xl p-6 hover:border-yellow-600 hover:shadow-md transition duration-300 bg-white flex flex-col justify-between">
+                                <div>
+                                    <div className="flex justify-between items-start mb-3">
+                                        <h4 className="font-bold text-lg text-gray-900">{service.service_name}</h4>
+                                        <span className="bg-yellow-50 border border-yellow-100 text-yellow-700 font-bold px-3 py-1 rounded text-sm whitespace-nowrap">
+                                            RM{service.service_price}
+                                        </span>
+                                    </div>
+                                    <p className="text-gray-500 text-sm mb-4 leading-relaxed">{service.service_description}</p>
                                 </div>
-                                <p className="text-gray-500 text-sm mb-4">{service.service_description}</p>
-                                <div className="text-xs text-gray-400 uppercase tracking-wide">
-                                    {service.category_name} • {service.service_duration} Mins
+                                <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider border-t border-gray-100 pt-3 flex justify-between">
+                                    <span>{service.category_name}</span>
+                                    <span>{service.service_duration} Mins</span>
                                 </div>
                             </div>
                         ))}
@@ -144,7 +292,68 @@ export default function Home() {
                 )}
             </section>
 
-            {/* 6. FOOTER */}
+            {/* 6. TESTIMONIALS SECTION */}
+            <section className="py-20 bg-gray-50 border-t border-gray-100">
+                <div className="max-w-4xl mx-auto px-6">
+                    <div className="text-center mb-12">
+                        <h3 className="text-yellow-600 font-bold uppercase tracking-widest mb-2">Reviews</h3>
+                        <h2 className="text-3xl font-extrabold text-gray-900">What Our Clients Say</h2>
+                        <div className="w-16 h-1 bg-yellow-600 mx-auto mt-4"></div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-lg p-8 md:p-12 relative text-center">
+                        <div className="text-yellow-500 flex justify-center gap-1 mb-6 text-xl">
+                            {Array.from({ length: testimonials[activeTestimonialSlide].rating }).map((_, i) => (
+                                <span key={i}>★</span>
+                            ))}
+                        </div>
+
+                        <p className="text-gray-700 text-lg md:text-xl italic leading-relaxed mb-8">
+                            "{testimonials[activeTestimonialSlide].quote}"
+                        </p>
+
+                        <div className="flex flex-col items-center">
+                            <div className="w-12 h-12 rounded-full bg-yellow-600 text-white flex items-center justify-center font-bold text-sm mb-3">
+                                {testimonials[activeTestimonialSlide].avatar}
+                            </div>
+                            <h4 className="font-bold text-gray-900">{testimonials[activeTestimonialSlide].name}</h4>
+                            <span className="text-xs text-gray-500 uppercase tracking-wider">{testimonials[activeTestimonialSlide].role}</span>
+                        </div>
+
+                        {/* Navigation Arrows */}
+                        <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-4 pointer-events-none">
+                            <button
+                                onClick={prevTestimonial}
+                                className="pointer-events-auto w-10 h-10 rounded-full border border-gray-200 text-gray-500 hover:border-yellow-600 hover:text-yellow-600 hover:shadow-sm transition flex items-center justify-center bg-white shadow-sm"
+                                aria-label="Previous testimonial"
+                            >
+                                &larr;
+                            </button>
+                            <button
+                                onClick={nextTestimonial}
+                                className="pointer-events-auto w-10 h-10 rounded-full border border-gray-200 text-gray-500 hover:border-yellow-600 hover:text-yellow-600 hover:shadow-sm transition flex items-center justify-center bg-white shadow-sm"
+                                aria-label="Next testimonial"
+                            >
+                                &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Pagination Indicators */}
+                    <div className="flex justify-center gap-2 mt-6">
+                        {testimonials.map((_, idx) => (
+                            <button
+                                key={idx}
+                                onClick={() => setActiveTestimonialSlide(idx)}
+                                className={`h-1.5 rounded-full transition-all duration-300 ${activeTestimonialSlide === idx ? 'bg-yellow-600 w-6' : 'bg-gray-300 w-1.5 hover:bg-gray-400'}`}
+                                aria-label={`Go to slide ${idx + 1}`}
+                            />
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* 7. FOOTER */}
             <footer className="bg-black text-gray-400 py-12">
                 <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-8 text-center md:text-left">
                     <div>
@@ -164,8 +373,16 @@ export default function Home() {
                         </ul>
                     </div>
                 </div>
-                <div className="text-center mt-12 pt-8 border-t border-gray-800 text-sm">
-                    &copy; 2026 M.Co Barbershop. All rights reserved.
+                <div className="text-center mt-12 pt-8 border-t border-gray-800 text-sm flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <span>&copy; 2026 M.Co Barbershop. All rights reserved.</span>
+                    <span className="hidden sm:inline text-gray-700">·</span>
+                    <Link
+                        to="/admin/login"
+                        className="text-gray-600 hover:text-yellow-600 transition-colors duration-200"
+                        title="Staff Portal"
+                    >
+                        Staff Portal
+                    </Link>
                 </div>
             </footer>
         </div>

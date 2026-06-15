@@ -21,9 +21,31 @@ export default function BookingWizard() {
     const [selectedDate, setSelectedDate] = useState(""); // Format: "YYYY-MM-DD"
     const [selectedTime, setSelectedTime] = useState("");
 
+    // --- MODAL STATE ---
+    const [modal, setModal] = useState(null);
+    // modal shape: { type: 'confirm' | 'alert', title, message, onResolve }
+
+    const showAlert = (title, message) =>
+        new Promise(resolve => setModal({ type: 'alert', title, message, onResolve: resolve }));
+
+    const showConfirm = (title, message) =>
+        new Promise(resolve => setModal({ type: 'confirm', title, message, onResolve: resolve }));
+
+    const closeModal = (result) => {
+        if (modal?.onResolve) modal.onResolve(result);
+        setModal(null);
+    };
+
     // --- INITIAL DATA FETCH ---
     useEffect(() => {
         const token = localStorage.getItem("token");
+
+        // redirect to login if not authenticated
+        if (!token) {
+            navigate("/login");
+            return;
+        }
+
         // Generate next 14 days for the Date Picker
         const days = [];
         const today = new Date();
@@ -31,7 +53,7 @@ export default function BookingWizard() {
             const d = new Date(today);
             d.setDate(today.getDate() + i);
             days.push({
-                fullDate: d.toISOString().split("T")[0], // 2026-01-19
+                fullDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, // 2026-01-19 (local date, not UTC)
                 dayName: d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase(), // MON
                 dateStr: d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' }) // 19 Jan
             });
@@ -87,7 +109,8 @@ export default function BookingWizard() {
     };
 
     const handleConfirm = async () => {
-        if (!confirm("Confirm this booking?")) return;
+        const confirmed = await showConfirm("Confirm Booking", "Are you sure you want to book this appointment?");
+        if (!confirmed) return;
         setLoading(true);
         try {
             const token = localStorage.getItem("token");
@@ -97,11 +120,18 @@ export default function BookingWizard() {
                 start_time: `${selectedDate} ${selectedTime}`
             }, { headers: { Authorization: `Bearer ${token}` } });
 
-            alert("Booking Successful!");
+            await showAlert("Booking Confirmed!", "Your appointment has been successfully booked. We'll see you soon!");
             navigate("/dashboard");
         } catch (error) {
-            alert("Booking failed. Please try again.");
+            await showAlert("Booking Failed", "Something went wrong. Please try again.");
             setLoading(false);
+        }
+    };
+
+    const handleCancelBooking = async () => {
+        const confirmed = await showConfirm("Cancel Booking", "Are you sure you want to cancel this booking? Any selections you have made will be lost.");
+        if (confirmed) {
+            navigate("/dashboard");
         }
     };
 
@@ -118,14 +148,14 @@ export default function BookingWizard() {
             <div className="relative pl-10 pb-12 last:pb-0">
                 {/* Connecting Line */}
                 {num !== 4 && (
-                    <div className={`absolute left-[15px] top-8 bottom-0 w-0.5 ${isCompleted ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
+                    <div className={`absolute left-[15px] top-8 bottom-0 w-0.5 ${isCompleted ? 'bg-yellow-600' : 'bg-gray-200'}`}></div>
                 )}
 
                 {/* Circle */}
                 <div className={`absolute left-0 top-1 w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all
-                    ${isActive ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-200' : isCompleted ? 'border-blue-600 bg-blue-600' : 'border-gray-300 bg-white'}
+                    ${isActive ? 'border-yellow-600 bg-yellow-50 ring-2 ring-yellow-100' : isCompleted ? 'border-yellow-600 bg-yellow-600' : 'border-gray-300 bg-white'}
                 `}>
-                    {isCompleted ? <span className="text-white text-xs">✓</span> : <div className={`w-2.5 h-2.5 rounded-full ${isActive ? 'bg-blue-600' : 'bg-transparent'}`}></div>}
+                    {isCompleted ? <span className="text-white text-xs">✓</span> : <div className={`w-2.5 h-2.5 rounded-full ${isActive ? 'bg-yellow-600' : 'bg-transparent'}`}></div>}
                 </div>
 
                 {/* Text */}
@@ -137,8 +167,74 @@ export default function BookingWizard() {
         );
     };
 
+    // --- CUSTOM MODAL COMPONENT ---
+    const Modal = () => {
+        if (!modal) return null;
+        const isConfirm = modal.type === 'confirm';
+        const isFailed = modal.title.toLowerCase().includes('failed');
+
+        return (
+            <div
+                className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(4px)', animation: 'modalFadeIn 0.15s ease' }}
+            >
+                <div
+                    className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8 flex flex-col items-center text-center"
+                    style={{ animation: 'modalSlideUp 0.2s ease' }}
+                >
+                    {/* Icon */}
+                    {/* <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-5 text-3xl
+                        ${isConfirm ? 'bg-yellow-50' : isFailed ? 'bg-red-50' : 'bg-green-50'}`}>
+                        {isConfirm ? '📋' : isFailed ? '❌' : '✅'}
+                    </div> */}
+
+                    {/* Title */}
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{modal.title}</h3>
+
+                    {/* Message */}
+                    <p className="text-gray-500 text-sm mb-8 leading-relaxed">{modal.message}</p>
+
+                    {/* Actions */}
+                    {isConfirm ? (
+                        <div className="flex gap-3 w-full">
+                            <button
+                                onClick={() => closeModal(false)}
+                                className="flex-1 py-3 rounded-xl border-2 border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 transition"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => closeModal(true)}
+                                className="btn-gold flex-1 py-3 rounded-xl text-white font-semibold transition shadow-md"
+                            >
+                                Confirm
+                            </button>
+                        </div>
+                    ) : (
+                        <button
+                            onClick={() => closeModal(true)}
+                            className={`w-full py-3 rounded-xl text-white font-semibold transition shadow-md
+                                ${isFailed ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'}
+                            `}
+                        >
+                            Got it
+                        </button>
+                    )}
+                </div>
+
+                <style>{`
+                    @keyframes modalFadeIn { from { opacity: 0 } to { opacity: 1 } }
+                    @keyframes modalSlideUp { from { transform: translateY(24px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+                `}</style>
+            </div>
+        );
+    };
+
     return (
         <div className="flex flex-col md:flex-row h-full min-h-[600px]">
+
+            {/* CUSTOM MODAL */}
+            <Modal />
 
             {/* LEFT SIDEBAR (TIMELINE) */}
             <div className="w-full md:w-1/4 bg-gray-50 p-8 border-r border-gray-200 hidden md:block">
@@ -166,12 +262,12 @@ export default function BookingWizard() {
                                     key={s.service_id}
                                     onClick={() => toggleService(s.service_id)}
                                     className={`flex items-center justify-between p-6 border rounded-xl cursor-pointer transition hover:shadow-md
-                                        ${selectedServices.includes(s.service_id) ? 'border-blue-600 bg-blue-50/50' : 'border-gray-200 bg-white'}
+                                        ${selectedServices.includes(s.service_id) ? 'border-yellow-600 bg-yellow-50/40' : 'border-gray-200 bg-white'}
                                     `}
                                 >
                                     <div className="flex items-center gap-5">
                                         <div className={`w-6 h-6 rounded border flex items-center justify-center transition
-                                            ${selectedServices.includes(s.service_id) ? 'bg-blue-600 border-blue-600' : 'border-gray-300 bg-white'}
+                                            ${selectedServices.includes(s.service_id) ? 'bg-yellow-600 border-yellow-600' : 'border-gray-300 bg-white'}
                                         `}>
                                             {selectedServices.includes(s.service_id) && <span className="text-white text-xs">✓</span>}
                                         </div>
@@ -184,11 +280,17 @@ export default function BookingWizard() {
                                 </div>
                             ))}
                         </div>
-                        <div className="mt-10 flex justify-end">
+                        <div className="mt-10 flex justify-between items-center border-t pt-8">
                             <button
-                                onClick={() => selectedServices.length > 0 ? setStep(2) : alert("Please select a service")}
+                                onClick={handleCancelBooking}
+                                className="text-red-500 font-medium hover:text-red-700 transition"
+                            >
+                                Cancel Booking
+                            </button>
+                            <button
+                                onClick={() => selectedServices.length > 0 ? setStep(2) : showAlert("No Service Selected", "Please select at least one service to continue.")}
                                 className={`px-8 py-3 rounded-lg font-bold text-white transition shadow-lg
-                                    ${selectedServices.length > 0 ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed'}
+                                    ${selectedServices.length > 0 ? 'btn-gold' : 'bg-gray-300 cursor-not-allowed'}
                                 `}
                             >
                                 Next: Choose Barber &rarr;
@@ -207,11 +309,11 @@ export default function BookingWizard() {
                                     key={emp.employee_id}
                                     onClick={() => setSelectedEmployee(emp.employee_id)}
                                     className={`p-6 border rounded-xl cursor-pointer transition text-center hover:shadow-md flex flex-col items-center gap-4
-                                        ${selectedEmployee === emp.employee_id ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-200' : 'border-gray-200 bg-white'}
+                                        ${selectedEmployee === emp.employee_id ? 'border-yellow-600 bg-yellow-50 ring-2 ring-yellow-100' : 'border-gray-200 bg-white'}
                                     `}
                                 >
                                     <div className={`w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold transition
-                                        ${selectedEmployee === emp.employee_id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-500'}
+                                        ${selectedEmployee === emp.employee_id ? 'bg-yellow-600 text-white' : 'bg-gray-100 text-gray-500'}
                                     `}>
                                         {emp.full_name.substring(0, 2).toUpperCase()}
                                     </div>
@@ -222,12 +324,21 @@ export default function BookingWizard() {
                                 </div>
                             ))}
                         </div>
-                        <div className="mt-10 flex justify-between">
-                            <button onClick={() => setStep(1)} className="text-gray-500 font-medium hover:text-gray-800">Back</button>
+                        <div className="mt-10 flex justify-between items-center border-t pt-8">
+                            <div className="flex items-center gap-6">
+                                <button onClick={() => setStep(1)} className="text-gray-500 font-medium hover:text-gray-800">Back</button>
+                                <span className="text-gray-300">|</span>
+                                <button
+                                    onClick={handleCancelBooking}
+                                    className="text-red-500 font-medium hover:text-red-700 transition"
+                                >
+                                    Cancel Booking
+                                </button>
+                            </div>
                             <button
-                                onClick={() => selectedEmployee ? setStep(3) : alert("Select a barber")}
+                                onClick={() => selectedEmployee ? setStep(3) : showAlert("No Barber Selected", "Please choose a barber to continue.")}
                                 className={`px-8 py-3 rounded-lg font-bold text-white transition shadow-lg
-                                    ${selectedEmployee ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed'}
+                                    ${selectedEmployee ? 'btn-gold' : 'bg-gray-300 cursor-not-allowed'}
                                 `}
                             >
                                 Next: Select Date &rarr;
@@ -278,8 +389,8 @@ export default function BookingWizard() {
                                                         onClick={() => setSelectedTime(slot)}
                                                         className={`py-3 rounded-lg text-sm font-bold border-2 transition
                                                             ${selectedTime === slot
-                                                                ? 'bg-blue-600 text-white border-blue-600 shadow-md'
-                                                                : 'bg-white text-gray-700 border-gray-200 hover:border-blue-400'}
+                                                                ? 'bg-yellow-600 text-white border-yellow-600 shadow-md'
+                                                                : 'bg-white text-gray-700 border-gray-200 hover:border-yellow-500'}
                                                         `}
                                                     >
                                                         {slot}
@@ -297,11 +408,20 @@ export default function BookingWizard() {
                         )}
 
                         <div className="mt-12 flex justify-between items-center border-t pt-8">
-                            <button onClick={() => setStep(2)} className="text-gray-500 font-medium hover:text-gray-800">Back</button>
+                            <div className="flex items-center gap-6">
+                                <button onClick={() => setStep(2)} className="text-gray-500 font-medium hover:text-gray-800">Back</button>
+                                <span className="text-gray-300">|</span>
+                                <button
+                                    onClick={handleCancelBooking}
+                                    className="text-red-500 font-medium hover:text-red-700 transition"
+                                >
+                                    Cancel Booking
+                                </button>
+                            </div>
                             <button
-                                onClick={() => (selectedDate && selectedTime) ? setStep(4) : alert("Pick date & time")}
+                                onClick={() => (selectedDate && selectedTime) ? setStep(4) : showAlert("Incomplete Selection", "Please pick both a date and a time slot.")}
                                 className={`px-8 py-3 rounded-lg font-bold text-white transition shadow-lg
-                                    ${(selectedDate && selectedTime) ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed'}
+                                    ${(selectedDate && selectedTime) ? 'btn-gold' : 'bg-gray-300 cursor-not-allowed'}
                                 `}
                             >
                                 Next: Summary &rarr;
@@ -337,16 +457,25 @@ export default function BookingWizard() {
                             </div>
                             <div className="flex justify-between text-2xl font-bold pt-2">
                                 <span>Total Price</span>
-                                <span className="text-blue-600">RM{totalPrice.toFixed(2)}</span>
+                                <span className="text-yellow-600">RM{totalPrice.toFixed(2)}</span>
                             </div>
                         </div>
 
-                        <div className="flex justify-between items-center">
-                            <button onClick={() => setStep(3)} className="text-gray-500 font-medium hover:text-gray-800">Back</button>
+                        <div className="flex justify-between items-center border-t pt-8 mt-12">
+                            <div className="flex items-center gap-6">
+                                <button onClick={() => setStep(3)} className="text-gray-500 font-medium hover:text-gray-800">Back</button>
+                                <span className="text-gray-300">|</span>
+                                <button
+                                    onClick={handleCancelBooking}
+                                    className="text-red-500 font-medium hover:text-red-700 transition"
+                                >
+                                    Cancel Booking
+                                </button>
+                            </div>
                             <button
                                 onClick={handleConfirm}
                                 disabled={loading}
-                                className="px-8 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 transition shadow-lg transform hover:-translate-y-0.5"
+                                className="btn-gold px-8 py-3 rounded-lg font-bold shadow-lg transition duration-200 transform hover:-translate-y-0.5"
                             >
                                 {loading ? "Processing..." : "Confirm & Book Appointment"}
                             </button>
